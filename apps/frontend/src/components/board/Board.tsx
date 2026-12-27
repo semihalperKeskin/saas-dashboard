@@ -6,7 +6,6 @@ import { RootState } from "~/app/store";
 import AddColumn from "./column/AddColumn";
 import Column from "./column/Column";
 import { useAppDispatch } from "~/app/hooks";
-import WidgetsIcon from "@mui/icons-material/Widgets";
 import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import { useBoardDnd } from "~/hooks/useBoardDnd";
 import { fetchColumns } from "~/features/boardSlice";
