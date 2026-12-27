@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Post,
   Put,
   Req,
@@ -11,8 +12,14 @@ import {
 } from '@nestjs/common';
 import { TaskService } from './task.service';
 import { UUID } from 'crypto';
-import { CreateTaskInput, MoveTaskInput } from '@vizionboard/validation';
+import {
+  CreateTaskInput,
+  CreateTaskSchema,
+  MoveTaskInput,
+  MoveTaskSchema,
+} from '@vizionboard/validation';
 import { AuthGuard } from '@nestjs/passport';
+import { ZodValidationPipe } from 'src/common/pipes/ZodValidationPipes';
 
 interface RequestWithUser extends Request {
   user: { id: number };
@@ -29,17 +36,26 @@ export class TaskController {
   }
 
   @Post()
-  async create(@Body() task: CreateTaskInput, @Req() req: RequestWithUser) {
+  async create(
+    @Body(new ZodValidationPipe(CreateTaskSchema)) task: CreateTaskInput,
+    @Req() req: RequestWithUser,
+  ) {
     return this.task.create(task, req.user.id);
   }
 
   @Put('move')
-  async move(@Body() moveTask: MoveTaskInput, @Req() req: RequestWithUser) {
+  async move(
+    @Body(new ZodValidationPipe(MoveTaskSchema)) moveTask: MoveTaskInput,
+    @Req() req: RequestWithUser,
+  ) {
     return this.task.move(moveTask, req.user.id);
   }
 
   @Delete(':uuid')
-  async remove(@Param('uuid') uuid: UUID, @Req() req: RequestWithUser) {
+  async remove(
+    @Param('uuid', ParseUUIDPipe) uuid: UUID,
+    @Req() req: RequestWithUser,
+  ) {
     return this.task.remove(uuid, req.user.id);
   }
 }

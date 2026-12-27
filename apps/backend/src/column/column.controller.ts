@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Post,
   Req,
   UseGuards,
@@ -41,7 +42,10 @@ export class ColumnController {
   }
 
   @Delete(':uuid')
-  async remove(@Param('uuid') uuid: UUID, @Req() req: RequestWithUser) {
+  async remove(
+    @Param('uuid', ParseUUIDPipe) uuid: UUID,
+    @Req() req: RequestWithUser,
+  ) {
     const userId = req.user.id;
     return this.column.remove(uuid, userId);
   }

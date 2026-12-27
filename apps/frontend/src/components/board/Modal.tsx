@@ -100,6 +100,7 @@ export default function Modal({
                 type="text"
                 value={inputState ?? ""}
                 name="name"
+                maxLength={255}
                 onChange={(e) => setInputState?.(e.target.value)}
                 placeholder="e.g. In Progress..."
                 className="w-full border-0 bg-transparent p-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0"
@@ -107,6 +108,9 @@ export default function Modal({
               />
               <ConfirmationNumberIcon className="h-4 w-4 text-slate-400" />
             </div>
+            <p className="mt-1 text-right text-xs text-slate-400">
+              {inputState?.length ?? 0}/255
+            </p>
           </div>
 
           {/* Buttons */}

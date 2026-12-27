@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 export const MoveTaskSchema = z.object({
-    columnUUID: z.string().uuid(),
-    taskUUID: z.string().uuid(),
-    order: z.number().min(0),
-    sourceColId: z.number().min(0),
-    destColId: z.number().min(0),
+  columnUUID: z.string().uuid(),
+  taskUUID: z.string().uuid(),
+  order: z.number().int().min(0),
+  sourceColId: z.string().uuid(),
+  destColId: z.string().uuid(),
 });
 
 export type MoveTaskInput = z.infer<typeof MoveTaskSchema>;
