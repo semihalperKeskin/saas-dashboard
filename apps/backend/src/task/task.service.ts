@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTaskInput, MoveTaskInput } from './dto/task.dto';
 import { UUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -7,7 +7,23 @@ import { PrismaService } from '../prisma/prisma.service';
 export class TaskService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(task: CreateTaskInput) {
+  private async checkColumn(columnUUID: string, userId: number) {
+    const column = await this.prisma.column.findFirst({
+      where: { uuid: columnUUID, board: { userId } },
+    });
+    if (!column) throw new NotFoundException('Column not found');
+  }
+
+  private async checkTask(taskUUID: string, userId: number) {
+    const task = await this.prisma.task.findFirst({
+      where: { uuid: taskUUID, column: { board: { userId } } },
+    });
+    if (!task) throw new NotFoundException('Task not found');
+  }
+
+  async create(task: CreateTaskInput, userId: number) {
+    await this.checkColumn(task.columnUUID, userId);
+
     return this.prisma.task.create({
       data: {
         content: task.content,
@@ -19,15 +35,22 @@ export class TaskService {
     });
   }
 
-  async findAll() {
+  async findAll(userId: number) {
     return this.prisma.task.findMany({
-      where: {},
+      where: {
+        column: {
+          board: { userId },
+        },
+      },
       orderBy: { order: 'asc' },
     });
   }
 
-  async move(moveTask: MoveTaskInput) {
+  async move(moveTask: MoveTaskInput, userId: number) {
     const { columnUUID, taskUUID, order, sourceColId, destColId } = moveTask;
+
+    await this.checkColumn(moveTask.columnUUID, userId);
+    await this.checkTask(moveTask.taskUUID, userId);
 
     if (sourceColId != destColId) {
       await this.prisma.task.update({
@@ -63,7 +86,8 @@ export class TaskService {
     );
   }
 
-  async remove(taskUUID: UUID) {
+  async remove(taskUUID: UUID, userId: number) {
+    await this.checkTask(taskUUID, userId);
     return this.prisma.task.delete({
       where: { uuid: taskUUID },
     });

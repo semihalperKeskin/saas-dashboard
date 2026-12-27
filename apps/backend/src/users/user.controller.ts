@@ -8,9 +8,10 @@ import {
 } from '@nestjs/common';
 import { Controller } from '@nestjs/common';
 import { UserService } from './user.service';
-import { UpdateUserInput } from './dto/update-user.dto';
+import { UpdateUserInput, UpdateUserSchema } from './dto/update-user.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { Request } from 'express';
+import { ZodValidationPipe } from 'src/common/pipes/ZodValidationPipes';
 
 @Controller('user')
 @UseGuards(AuthGuard('jwt'))
@@ -29,7 +30,10 @@ export class UserController {
   }
 
   @Patch('me')
-  updateUser(@Req() req: Request, @Body() userData: UpdateUserInput) {
+  updateUser(
+    @Req() req: Request,
+    @Body(new ZodValidationPipe(UpdateUserSchema)) userData: UpdateUserInput,
+  ) {
     const user = req.user as { id: number; username: string } | undefined;
 
     if (!user || typeof user.id !== 'number') {
