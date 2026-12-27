@@ -1,8 +1,9 @@
 import { Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { jwtConstants } from '../constants';
 import { Request } from 'express';
+import { PrismaService } from 'src/prisma/prisma.service';
 
 const cookieExtractor = (req: Request) => {
   let token = '';
@@ -14,15 +15,24 @@ const cookieExtractor = (req: Request) => {
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(private readonly prisma: PrismaService) {
     super({
       jwtFromRequest: cookieExtractor,
       ignoreExpiration: false,
       secretOrKey: jwtConstants.refreshSecret,
+      passReqToCallback: true,
     });
   }
 
-  validate(payload: { sub: string; email: string }) {
+  async validate(req: Request, payload: { sub: string; email: string }) {
+    const session = await this.prisma.userToken.findFirst({
+      where: {
+        userId: Number(payload.sub),
+        refreshToken: cookieExtractor(req),
+      },
+    });
+    if (!session) throw new UnauthorizedException();
+
     return { id: Number(payload.sub), email: payload.email };
   }
 }

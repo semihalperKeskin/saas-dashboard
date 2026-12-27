@@ -10,6 +10,7 @@ import { AuthInput } from './dto/auth.dto';
 import { RegisterInput } from './dto/register.dto';
 import { JwtService } from '@nestjs/jwt';
 import { jwtConstants } from './constants';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class AuthService {
@@ -94,6 +95,7 @@ export class AuthService {
     const refreshToken: string = this.jwtService.sign(refreshTokenPayload, {
       expiresIn: '7d',
       secret: jwtConstants.refreshSecret,
+      jwtid: randomUUID(),
     });
 
     const accessTokenPayload = {
@@ -160,13 +162,9 @@ export class AuthService {
   }
 
   async logout(refreshToken: string) {
-    const { user } = await this.decodeAndFindUser(refreshToken);
-    const refreshTokenData = await this.findUserToken(user.id);
-
-    await this.prisma.userToken.delete({
-      where: { id: refreshTokenData.id },
+    await this.prisma.userToken.deleteMany({
+      where: { refreshToken },
     });
-
     return true;
   }
 }
